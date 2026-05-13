@@ -1,50 +1,152 @@
-# Welcome to your Expo app 👋
+# GerentePro
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+GerentePro is a mobile financial management application developed to simplify payment control, employee management, and financial organization for small businesses and teams.
 
-## Get started
+Built with modern technologies such as React Native, Expo, TypeScript, and Firebase, the application focuses on performance, usability, and real-time data management.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+* Employee payment management
+* Financial control and organization
+* Payment reports generation
+* Date-based filtering system
+* Real-time cloud database integration
+* Authentication system with Firebase
+* Responsive and modern mobile interface
 
-   ```bash
-    npx expo start
-   ```
+---
 
-In the output, you'll find options to open the app in a
+## Technologies Used
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+* React Native
+* Expo
+* TypeScript
+* Firebase Authentication
+* Firebase Firestore
+* React Native Calendars
+* React Native View Shot
+* Expo Sharing
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
+## Project Goal
 
-When you're ready, run:
+The main goal of GerentePro is to provide a practical and efficient solution for managing financial information, employee payments, and reports in a simple and accessible way.
 
-```bash
-npm run reset-project
-```
+The project was also developed as part of my learning journey in mobile development, cloud technologies, and real-time applications.
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## Screenshots
 
-To learn more about developing your project with Expo, look at the following resources:
+## Screenshots
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### 1. Initial Screen
 
-## Join the community
+The application's welcome screen and main entry point.
 
-Join our community of developers creating universal apps.
+![Initial Screen](screenshots/1.jpg)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+### 2. Login Screen
+
+User authentication interface integrated with Firebase Authentication.
+
+![Login Screen](screenshots/2.jpg)
+
+---
+
+### 3. Employee Registration
+
+Screen used to register employees and store their information in the cloud database.
+
+![Employee Registration](screenshots/3.jpg)
+
+---
+
+### 4. Home Dashboard
+
+Main dashboard displaying registered employees and real-time financial information.
+
+![Home Dashboard](screenshots/4.jpg)
+
+---
+
+### 5. Work Shift Settings
+
+Settings screen where the user can create and configure work shifts and payment values.
+
+Example:
+- Restaurant daily shift = R$100
+
+![Shift Settings](screenshots/5.jpg)
+
+---
+
+### 6. Register Employee Work Shifts
+
+Screen used to assign work shifts to employees by selecting:
+- Employee
+- Worked dates
+- Registered shift type
+
+![Register Work Shifts](screenshots/6.jpg)
+
+---
+
+### 7. Employee Discounts
+
+Feature for registering employee discounts and deductions with real-time updates.
+
+![Employee Discounts](screenshots/7.jpg)
+
+---
+
+### 8. Real-Time Dashboard Updates
+
+Dashboard displaying automatically updated employee information, including:
+- Worked days
+- Registered discounts
+- Financial summaries
+
+![Dashboard Updates](screenshots/8.jpg)
+
+---
+
+### 9. Report Generation
+
+Screen where the user selects:
+- Employee
+- Date range
+
+to generate detailed financial reports.
+
+![Report Generation](screenshots/9.jpg)
+
+---
+
+### 10. Final Report & Sharing
+
+Generated financial report with sharing functionality for exporting and sending reports.
+
+![Final Report](screenshots/10.jpg)
+
+## Future Improvements
+
+* Dashboard with financial analytics
+* Push notifications
+* PDF report export
+* Multi-user permission system
+* AI-powered financial insights
+* Dark mode improvements
+
+---
+
+## Author
+
+Kauê Henrique Oliveira Fontes
+
+LinkedIn: https://linkedin.com/in/kauefontes2323
