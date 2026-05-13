@@ -38,9 +38,6 @@ The main goal of GerentePro is to provide a practical and efficient solution for
 The project was also developed as part of my learning journey in mobile development, cloud technologies, and real-time applications.
 
 ---
-
-## Screenshots
-
 ## Screenshots
 
 ### 1. Initial Screen
