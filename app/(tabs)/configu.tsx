@@ -15,10 +15,9 @@ import { Picker } from '@react-native-picker/picker';
 import {
   doc,
   setDoc,
-  getDoc,
-  getDocs,
   deleteDoc,
-  collection
+  collection,
+  onSnapshot
 } from 'firebase/firestore';
 import { useRouter } from 'expo-router';
 import { FontAwesome5 } from '@expo/vector-icons';
@@ -29,6 +28,7 @@ type Funcionario = {
 };
 
 export default function Configu() {
+  
   const [turnos, setTurnos] = useState<{ [key: string]: { nome: string; ativo: boolean; valor: string } }>({
     primeiro: { nome: '1º Turno', ativo: false, valor: '' },
     segundo: { nome: '2º Turno', ativo: false, valor: '' },
@@ -43,44 +43,42 @@ export default function Configu() {
   const router = useRouter();
 
   useEffect(() => {
-    const carregarConfiguracoes = async () => {
-      const user = auth.currentUser;
-      if (!user) return;
+    const user = auth.currentUser;
+    if (!user) return;
 
-      try {
-        const ref = doc(db, 'usuarios', user.uid, 'configuracoes', 'turnos');
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          const dados = snap.data();
-          if (dados?.turnos) {
-            setTurnos(dados.turnos);
-            setOriginalTurnos(dados.turnos);
-            dadosOriginaisRef.current = dados.turnos;
-          }
+    const ref = doc(db, 'usuarios', user.uid, 'configuracoes', 'turnos');
+    const funcionariosRef = collection(db, 'usuarios', user.uid, 'funcionarios');
+
+    // Listener em tempo real para os turnos
+    const unsubscribeTurnos = onSnapshot(ref, (snap) => {
+      if (snap.exists()) {
+        const dados = snap.data();
+        if (dados?.turnos) {
+          setTurnos(dados.turnos);
+          setOriginalTurnos(dados.turnos);
+          dadosOriginaisRef.current = dados.turnos;
         }
-      } catch (error) {
-        console.error('Erro ao carregar configurações:', error);
       }
-    };
+    }, (error) => {
+      console.error('Erro na escuta de turnos:', error);
+    });
 
-    const carregarFuncionarios = async () => {
-      const user = auth.currentUser;
-      if (!user) return;
-      try {
-        const funcionariosRef = collection(db, 'usuarios', user.uid, 'funcionarios');
-        const querySnapshot = await getDocs(funcionariosRef);
-        const lista = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          nome: doc.data().nome,
-        }));
-        setFuncionarios(lista);
-      } catch (error) {
-        console.error("Erro ao buscar funcionários:", error);
-      }
-    };
+    // Listener em tempo real para os funcionários
+    const unsubscribeFuncionarios = onSnapshot(funcionariosRef, (querySnapshot) => {
+      const lista = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        nome: doc.data().nome,
+      }));
+      setFuncionarios(lista);
+    }, (error) => {
+      console.error('Erro na escuta de funcionários:', error);
+    });
 
-    carregarConfiguracoes();
-    carregarFuncionarios();
+    // Cleanup
+    return () => {
+      unsubscribeTurnos();
+      unsubscribeFuncionarios();
+    };
   }, []);
 
   const handleToggle = (key: string) => {
@@ -213,37 +211,48 @@ export default function Configu() {
 
         {funcionarioSelecionado !== '' && (
           <TouchableOpacity
-            style={[styles.button, { backgroundColor: '#FF4C4C' }]}
-            onPress={() => {
-              const funcionario = funcionarios.find(f => f.id === funcionarioSelecionado);
-              Alert.alert(
-                "Confirmar exclusão",
-                `Tem certeza que deseja excluir o funcionário ${funcionario?.nome}? Essa ação é Irreversível!`,
-                [
-                  { text: "Cancelar", style: "cancel" },
-                  {
-                    text: "Excluir",
-                    style: "destructive",
-                    onPress: async () => {
-                      const user = auth.currentUser;
-                      if (!user) return;
-                      try {
-                        await deleteDoc(doc(db, "usuarios", user.uid, "funcionarios", funcionarioSelecionado));
-                        setFuncionarios(prev => prev.filter(f => f.id !== funcionarioSelecionado));
-                        setFuncionarioSelecionado('');
-                        Alert.alert("Sucesso", "Funcionário excluído com sucesso!");
-                      } catch (error) {
-                        console.error("Erro ao excluir funcionário:", error);
-                        Alert.alert("Erro", "Não foi possível excluir o funcionário.");
-                      }
-                    }
-                  }
-                ]
+  style={[styles.button, { backgroundColor: '#FF4C4C' }]}
+  onPress={() => {
+    const funcionario = funcionarios.find(f => f.id === funcionarioSelecionado);
+    Alert.alert(
+      "Confirmar exclusão",
+      `Tem certeza que deseja excluir o funcionário ${funcionario?.nome}? Essa ação é Irreversível!`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Excluir",
+          style: "destructive",
+          onPress: async () => {
+            const user = auth.currentUser;
+            if (!user) return;
+            try {
+              // Excluir funcionário
+              await deleteDoc(doc(db, "usuarios", user.uid, "funcionarios", funcionarioSelecionado));
+              
+              // Excluir documentos relacionados nas outras coleções
+              const outrasColecoes = ["descontosRegistrados", "registros"];
+              await Promise.all(
+                outrasColecoes.map((colecao) =>
+                  deleteDoc(doc(db, "usuarios", user.uid, colecao, funcionarioSelecionado))
+                )
               );
-            }}
-          >
-            <Text style={styles.buttonText}>Excluir Funcionário</Text>
-          </TouchableOpacity>
+
+              setFuncionarios(prev => prev.filter(f => f.id !== funcionarioSelecionado));
+              setFuncionarioSelecionado('');
+              Alert.alert("Sucesso", "Funcionário excluído com sucesso!");
+            } catch (error) {
+              console.error("Erro ao excluir funcionário:", error);
+              Alert.alert("Erro", "Não foi possível excluir o funcionário.");
+            }
+          }
+        }
+      ]
+    );
+  }}
+>
+  <Text style={styles.buttonText}>Excluir Funcionário</Text>
+</TouchableOpacity>
+
         )}
       </View>
 
@@ -268,8 +277,8 @@ const styles = StyleSheet.create({
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
+    shadowRadius: 4,
+    elevation: 5,
   },
   turnoTitulo: {
     fontSize: 18,
@@ -316,6 +325,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     marginTop: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
   },
   buttonText: {
     color: '#fff',

@@ -1,0 +1,30 @@
+npx expo start
+
+
+cores 
+
+#093153
+#071c29
+#1989d4
+#efffff
+#eceaea
+
+
+backgroundColor: '#1989d4',
+    padding: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 20,
+
+
+Como usar o useDadosTime, para atualização em tempo real do banco de dados em cada tela =>
+
+
+primeiro, coloque o import 
+
+import { useDadosEmTempoReal } from '../../hooks/useDadosTime';
+
+
+depois chame a função logo abaixo do export default function da tela
+
+const { configuracoes, descontos, funcionarios, registros, turnos } = useDadosEmTempoReal();
